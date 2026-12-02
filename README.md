@@ -1,4 +1,4 @@
-﻿# .Net--Medical-Shasthosheba-
+﻿# ASP.Net--Medical-Shasthosheba-
 
 A web-based medical app for Bangladesh with separate **patient** and **doctor** dashboards. Patients can find top-rated doctors by specialty, and doctors can manage their patient queue.
 
