@@ -1,56 +1,42 @@
-﻿
-@model LoginVm
+﻿@model LoginVm
 @{
     ViewData["Title"] = T["Login"];
 }
-<div class="card narrow">
-    <h2>@T["Login"]</h2>
-    <div asp-validation-summary="All" class="error"></div>
-    <form method="post">
-        <label asp-for="Identifier">@T["PhoneOrEmail"]</label>
-        <input asp-for="Identifier" autocomplete="username" required />
 
-        <label asp-for="Password">@T["Password"]</label>
-        <input asp-for="Password" autocomplete="current-password" required />
-
-        <label class="check"><input asp-for="RememberMe" /> @T["RememberMe"]</label>
-
-        <button class="btn full" type="submit">@T["Login"]</button>
-    </form>
-    <p><a asp-action="Register">@T["NoAccount"]</a></p>
-</div>
-```
-
-
-**Views/Onboarding/Age.cshtml**
-
-```cshtml
-@{
-    ViewData["Title"] = T["AgeTitle"];
-}
-<div class="card narrow">
-    <h2>@T["AgeTitle"]</h2>
-    <p class="muted">@T["AgeSub"]</p>
-
-    <form method="post">
-        <div class="age-grid">
-            <label class="age-option">
-                <input type="radio" name="ageGroup" value="Under18" required />
-                <span>@T["Under18"]</span>
-            </label>
-            <label class="age-option">
-                <input type="radio" name="ageGroup" value="Age18To39" />
-                <span>@T["Age18To39"]</span>
-            </label>
-            <label class="age-option">
-                <input type="radio" name="ageGroup" value="Age40To49" />
-                <span>@T["Age40To49"]</span>
-            </label>
-            <label class="age-option highlight">
-                <input type="radio" name="ageGroup" value="Age50Plus" />
-                <span>@T["Age50Plus"]<small>@T["HomeNurseAvail"]</small></span>
-            </label>
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h2>@T["Login"]</h2>
+            <p class="text-muted">Access your medical dashboard</p>
         </div>
-        <button class="btn full" type="submit">@T["Continue"]</button>
-    </form>
+
+        <div asp-validation-summary="All" class="error-summary"></div>
+
+        <form method="post" class="login-form">
+            <div class="form-group">
+                <label asp-for="Identifier">@T["PhoneOrEmail"]</label>
+                <input asp-for="Identifier" class="form-control" autocomplete="username" required placeholder="01XXXXXXXXX or email" />
+                <span asp-validation-for="Identifier" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password">@T["Password"]</label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" required placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-group check-group">
+                <label class="checkbox-label">
+                    <input asp-for="RememberMe" />
+                    <span>@T["RememberMe"]</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-login">@T["Login"]</button>
+        </form>
+
+        <div class="login-footer">
+            <p>@T["NoAccount"] <a asp-action="Register">@T["Register"]</a></p>
+        </div>
+    </div>
 </div>
