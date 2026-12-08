@@ -1,0 +1,83 @@
+﻿@model Medical.ViewModels.BookVm
+@using System.Globalization
+@{
+    ViewData["Title"] = (T.IsBangla ? "অ্যাপয়েন্টমেন্ট" : "Book appointment");
+    var inv = CultureInfo.InvariantCulture;
+    var anyFree = Model.Slots.Any(s => s.Available);
+}
+
+<div class="page">
+    <div class="book-head">
+        <div class="avatar">@(Model.DoctorName.Replace("Dr. ", "").Substring(0, 1))</div>
+        <div>
+            <h2 style="margin:0">@Model.DoctorName</h2>
+            <span class="muted">@Model.YearsExperience yrs · ৳ @Model.Fee.ToString("0")</span>
+        </div>
+    </div>
+
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-danger">@err</div>
+    }
+
+    <h4>1. @(T.IsBangla ? "তারিখ বাছুন" : "Pick a date")</h4>
+    <div class="days">
+        @foreach (var d in Model.Days)
+        {
+            if (d.IsOff)
+            {
+                <span class="day off">
+                    <b>@d.Date.ToString("ddd", inv)</b>
+                    <span>@d.Date.ToString("dd MMM", inv)</span>
+                    <small>@(T.IsBangla ? "বন্ধ" : "Off")</small>
+                </span>
+            }
+            else
+            {
+                <a class="day @(d.Date == Model.SelectedDate ? "on" : "")"
+                   href="/book/@Model.DoctorId?date=@d.Date.ToString("yyyy-MM-dd", inv)">
+                    <b>@d.Date.ToString("ddd", inv)</b>
+                    <span>@d.Date.ToString("dd MMM", inv)</span>
+                </a>
+            }
+        }
+    </div>
+
+    <form method="post" asp-controller="Appointments" asp-action="Confirm" asp-route-doctorId="@Model.DoctorId">
+        <input type="hidden" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd", inv)" />
+
+        <h4>2. @(T.IsBangla ? "সময় বাছুন" : "Pick a time") · @Model.SelectedDate.ToString("dd MMM yyyy", inv)</h4>
+
+        @if (!anyFree)
+        {
+            <div class="alert alert-warning">
+                @(T.IsBangla ? "এই দিনে কোনো ফাঁকা সময় নেই। অন্য দিন বাছুন." : "No free slot on this day. Pick another date.")
+            </div>
+        }
+
+        <div class="slots">
+            @foreach (var s in Model.Slots)
+            {
+                <label class="slot @(s.Available ? "" : "taken")">
+                    <input type="radio" name="time" value="@s.Time" @(s.Available ? "" : "disabled") required />
+                    <span>@s.Label</span>
+                </label>
+            }
+        </div>
+
+        <h4 style="margin-top:20px">3. @(T.IsBangla ? "সমস্যা (ঐচ্ছিক)" : "Reason (optional)")</h4>
+        <textarea name="reason" rows="3" maxlength="500"
+                  placeholder="@(T.IsBangla ? "কী সমস্যা হচ্ছে লিখুন…" : "Describe your problem…")"></textarea>
+
+        <p class="muted" style="margin-top:10px">
+            @(T.IsBangla ? "সময় ফাঁকা থাকলে সাথে সাথে অ্যাপয়েন্টমেন্ট কনফার্ম হবে।" : "If the slot is free, your appointment is confirmed instantly.")
+        </p>
+
+        <button type="submit" class="btn btn-success btn-lg" @(anyFree ? "" : "disabled")>
+            @(T.IsBangla ? "কনফার্ম করুন" : "Confirm booking")
+        </button>
+        <a class="btn btn-outline-secondary btn-lg" href="javascript:history.back()">
+            @(T.IsBangla ? "ফিরে যান" : "Back")
+        </a>
+    </form>
+</div>

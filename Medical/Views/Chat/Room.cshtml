@@ -1,0 +1,92 @@
+﻿@model Medical.ViewModels.ChatRoomVm
+@{
+    ViewData["Title"] = "Chat - " + Model.OtherName;
+}
+
+<div class="page">
+    <div class="chat-box">
+        <div class="chat-head">
+            <a href="/chat" class="chat-back">←</a>
+            <div class="chat-av">@(Model.OtherName.Length > 0 ? Model.OtherName.Substring(0, 1) : "?")</div>
+            <div>
+                <b>@Model.OtherName</b>
+                <small id="status">Connecting…</small>
+            </div>
+        </div>
+
+        <div class="chat-msgs" id="msgs">
+            @foreach (var m in Model.Messages)
+            {
+                <div class="bubble @(m.Mine ? "me" : "them")">
+                    <div>@m.Text</div>
+                    <span class="t" data-utc="@m.SentAtUtc.ToString("o")"></span>
+                </div>
+            }
+        </div>
+
+        <form id="chatForm" class="chat-form" autocomplete="off">
+            <input id="chatInput" maxlength="1000" placeholder="Message likho…" />
+            <button type="submit" class="btn btn-success" id="sendBtn" disabled>Send</button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+<script>
+    (function () {
+        const me = "@Model.MyId";
+        const other = "@Model.OtherId";
+        const box = document.getElementById("msgs");
+        const form = document.getElementById("chatForm");
+        const input = document.getElementById("chatInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const status = document.getElementById("status");
+
+        const fmt = iso => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        document.querySelectorAll(".t[data-utc]").forEach(el => el.textContent = fmt(el.dataset.utc));
+        box.scrollTop = box.scrollHeight;
+
+        function addBubble(m) {
+            const d = document.createElement("div");
+            d.className = "bubble " + (m.senderId === me ? "me" : "them");
+            const p = document.createElement("div");
+            p.textContent = m.text;
+            const t = document.createElement("span");
+            t.className = "t";
+            t.textContent = fmt(m.time);
+            d.append(p, t);
+            box.appendChild(d);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        const conn = new signalR.HubConnectionBuilder()
+            .withUrl("/chathub")
+            .withAutomaticReconnect()
+            .build();
+
+        conn.on("Receive", m => {
+            const inThisRoom = (m.senderId === me && m.receiverId === other) ||
+                               (m.senderId === other && m.receiverId === me);
+            if (!inThisRoom) return;
+            addBubble(m);
+            if (m.senderId === other) conn.invoke("MarkRead", other);
+        });
+
+        conn.onreconnecting(() => { status.textContent = "Reconnecting…"; sendBtn.disabled = true; });
+        conn.onreconnected(() => { status.textContent = "Online"; sendBtn.disabled = false; });
+        conn.onclose(() => { status.textContent = "Offline"; sendBtn.disabled = true; });
+
+        conn.start()
+            .then(() => { status.textContent = "Online"; sendBtn.disabled = false; })
+            .catch(() => { status.textContent = "Connect hoyni, page reload koro"; });
+
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const text = input.value.trim();
+            if (!text || conn.state !== "Connected") return;
+            input.value = "";
+            conn.invoke("Send", other, text).catch(() => alert("Send hoyni"));
+        });
+    })();
+</script>

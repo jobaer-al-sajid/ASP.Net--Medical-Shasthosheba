@@ -1,0 +1,32 @@
+﻿@model List<Medical.ViewModels.ChatListItem>
+@{
+    ViewData["Title"] = "Chat";
+}
+
+<div class="page">
+    <h2>Chat</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">Ekhono kono conversation nai.</div>
+    }
+    else
+    {
+        <div class="chat-list">
+            @foreach (var c in Model)
+            {
+                <a class="chat-item" href="/chat/@c.OtherId">
+                    <div class="chat-av">@(c.Name.Length > 0 ? c.Name.Substring(0, 1) : "?")</div>
+                    <div class="chat-mid">
+                        <b>@c.Name</b>
+                        <span>@(c.LastText.Length > 60 ? c.LastText.Substring(0, 60) + "…" : c.LastText)</span>
+                    </div>
+                    @if (c.Unread > 0)
+                    {
+                        <span class="chat-unread">@c.Unread</span>
+                    }
+                </a>
+            }
+        </div>
+    }
+</div>

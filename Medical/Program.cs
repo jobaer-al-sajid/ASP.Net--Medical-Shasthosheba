@@ -1,5 +1,6 @@
 using System.Globalization;
 using Medical.Data;
+using Medical.Hubs;
 using Medical.Models;
 using Medical.Services;
 using Microsoft.AspNetCore.Identity;
@@ -37,6 +38,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 builder.Services.AddSingleton<Translator>();
 builder.Services.AddSingleton<GuidanceService>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddSignalR();                       // NEW: live chat
 
 var app = builder.Build();
 
@@ -64,6 +66,22 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapHub<ChatHub>("/chathub");                     // NEW: live chat
+
+// NEW: shudhu pending migration (AddChat -> ChatMessages table) apply kore
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    try
+    {
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Migrate failed");
+        throw;
+    }
+}
 
 await DbSeeder.SeedAsync(app.Services, seedDemo: app.Environment.IsDevelopment());
 

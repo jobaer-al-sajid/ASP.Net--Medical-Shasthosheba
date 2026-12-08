@@ -1,11 +1,13 @@
 ﻿@model DoctorListVm
 @{
     ViewData["Title"] = Model.Specialty.DisplayName(T.IsBangla);
+
     string Initials(string name)
     {
         var parts = name.Replace("Dr. ", "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return string.Concat(parts.Take(2).Select(p => p[0]));
     }
+
     var chips = new[] { ("top", "TopRated"), ("fast", "FastReply"), ("exp", "Experienced"), ("fee", "Fee") };
 }
 
@@ -55,6 +57,9 @@
             <span class="pill">@T.Format("RepliesIn", d.AvgReplyMinutes)</span>
         </div>
 
-        <a class="btn" href="#">@T["BookChat"]</a>
+        <div class="doc-actions">
+            <a class="btn btn-success btn-sm" href="/book/@d.Id">@(T.IsBangla ? "বুক করুন" : "Book")</a>
+            <a class="btn btn-outline-secondary btn-sm" href="/chat/@d.User.Id">@(T.IsBangla ? "চ্যাট" : "Chat")</a>
+        </div>
     </div>
 }

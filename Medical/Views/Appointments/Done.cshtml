@@ -1,0 +1,32 @@
+﻿@model Medical.Models.Appointment
+@{
+    ViewData["Title"] = "Booking confirmed";
+    var local = Model.ScheduledAtUtc?.AddHours(6);   // Bangladesh time
+}
+
+<div class="page">
+    <div class="card done-card">
+        <div class="done-ico">✔</div>
+        <h2>@(T.IsBangla ? "অ্যাপয়েন্টমেন্ট কনফার্মড" : "Appointment confirmed")</h2>
+
+        <p><b>@Model.DoctorProfile.User.FullName</b></p>
+
+        @if (local.HasValue)
+        {
+            <p class="done-time">
+                📅 @local.Value.ToString("dddd, dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)<br />
+                🕐 @local.Value.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)
+            </p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Reason))
+        {
+            <p class="muted">@Model.Reason</p>
+        }
+
+        <div style="margin-top:16px">
+            <a class="btn btn-success" href="/chat/@Model.DoctorProfile.User.Id">@(T.IsBangla ? "ডাক্তারকে চ্যাট" : "Chat with doctor")</a>
+            <a class="btn btn-outline-secondary" href="/patient">@(T.IsBangla ? "ড্যাশবোর্ড" : "Dashboard")</a>
+        </div>
+    </div>
+</div>
