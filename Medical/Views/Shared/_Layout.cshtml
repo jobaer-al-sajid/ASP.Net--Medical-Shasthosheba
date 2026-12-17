@@ -33,6 +33,8 @@
                     <a href="/doctors">@T["FindDoctor"]</a>
                 }
 
+            
+
                 <a href="/help">@(T.IsBangla ? "সাহায্য" : "Help")</a>
             }
             else
@@ -67,5 +69,10 @@
         © @DateTime.Now.Year @T["AppName"] &nbsp;•&nbsp;
         @(T.IsBangla ? "BMDC-যাচাইকৃত ডাক্তার, আপনার হাতের কাছে" : "BMDC-verified doctors, close to you")
     </footer>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <partial name="_ChatNotify" />
+    }
 </body>
 </html>

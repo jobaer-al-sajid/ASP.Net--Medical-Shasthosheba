@@ -1,0 +1,65 @@
+﻿@{
+    var signalRUrl = "https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js";
+}
+
+<div class="doc-actions">
+    <a class="btn" href="@Url.Content("~/chat")">
+        @(T.IsBangla ? "চ্যাট ইনবক্স" : "Chat Inbox")
+    </a>
+
+    <span id="doctor-chat-unread"
+          class="muted"
+          role="status"
+          data-url="@Url.Content("~/doctor/chat-unread")"
+          data-hub="@Url.Content("~/chathub")"
+          data-label="@(T.IsBangla ? "অপঠিত মেসেজ" : "Unread messages")"></span>
+</div>
+
+<script src="@signalRUrl" defer></script>
+<script>
+    (() => {
+        const status = document.getElementById("doctor-chat-unread");
+        let requestNumber = 0;
+
+        async function refreshCount() {
+            const currentRequest = ++requestNumber;
+
+            try {
+                const response = await fetch(status.dataset.url, { cache: "no-store" });
+                if (!response.ok || response.redirected) return;
+
+                const { count } = await response.json();
+                if (currentRequest === requestNumber) {
+                    status.textContent = `${status.dataset.label}: ${count}`;
+                }
+            } catch (error) {
+                console.warn("Could not load the unread chat count.", error);
+            }
+        }
+
+        refreshCount();
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) refreshCount();
+        });
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!window.signalR) return;
+
+            const connection = new window.signalR.HubConnectionBuilder()
+                .withUrl(status.dataset.hub)
+                .withAutomaticReconnect()
+                .build();
+
+            connection.on("Receive", refreshCount);
+            connection.onreconnected(refreshCount);
+
+            try {
+                await connection.start();
+                await refreshCount();
+            } catch (error) {
+                console.warn("Live chat notification could not connect.", error);
+            }
+        });
+    })();
+</script>

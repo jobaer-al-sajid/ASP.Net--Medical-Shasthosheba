@@ -4,7 +4,7 @@
 }
 
 <h1>@T["GoodDay"], @Model.DoctorName</h1>
-
+@await Html.PartialAsync("_DoctorChatInbox")
 <div class="grid grid-4">
     <div class="stat"><small>@T["Today"]</small><strong>@Model.VisitsToday @T["Visits"]</strong></div>
     <div class="stat"><small>@T["AvgReply"]</small><strong>@Model.AvgReplyMinutes @T["MinShort"]</strong></div>
