@@ -71,10 +71,10 @@ Doctors who do not reply move down the list.
 <img width="1341" height="597" alt="image" src="https://github.com/user-attachments/assets/ae486d09-f6e3-48dd-a203-7efb16f3a188" />
 
 ![Patient Dashboard](screenshots/patient.png)
-<img width="1916" height="707" alt="image" src="https://github.com/user-attachments/assets/29636901-67f2-44a6-a0d6-eea722ffcc1e" />
+<img width="1912" height="862" alt="image" src="https://github.com/user-attachments/assets/5ca47bea-bbad-4f08-9ddd-d280c140aef3" />
 
 ![Doctor Portal](screenshots/doctor-portal.png)
-<img width="1352" height="601" alt="image" src="https://github.com/user-attachments/assets/e5ce9097-3fc5-470d-b746-d6e7ef045cc5" />
+<img width="1915" height="871" alt="image" src="https://github.com/user-attachments/assets/c2fb2bbd-26e5-49b9-a35a-547d60f72992" />
 
 
 ## Author
